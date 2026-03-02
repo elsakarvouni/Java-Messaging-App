@@ -1,20 +1,32 @@
-# Εργασία Δικτυακού Προγραμματισμού: Request-Reply Messaging App
-**Ονοματεπώνυμο:** Καρβούνη Έλσα
+# 📡 Network Programming Project: Request-Reply Messaging App
 
+This repository contains a university project developed for the **Network Programming** course. It is a robust Client-Server messaging application built in **Java**, utilizing **Sockets** and **Threads** to handle multiple concurrent user requests seamlessly.
 
- Η εργασία υλοποιήθηκε με χρήση Sockets και Threads στον Server για την ταυτόχρονη εξυπηρέτηση των Clients.
+**Author:** Elsa Karvouni
 
-## 1. Κλάση Client
-Είναι η διεπαφή του χρήστη. Διαβάζει τα ορίσματα της γραμμής εντολών, τα ενώνει σε ένα String (χωρισμένα με κόμμα) και τα στέλνει στον Server. Στη συνέχεια περιμένει την απάντηση και την εκτυπώνει στην οθόνη.
+## 🖥️ System Architecture
 
-## 2. Κλάση Server
-Είναι το κέντρο του συστήματος. Ακούει στη θύρα που δίνουμε ως όρισμα και για κάθε νέο Client που συνδέεται, δημιουργεί ένα ξεχωριστό Thread.
-* Χρησιμοποιώ δύο εσωτερικές κλάσεις (Account και Message) και αποθηκεύω τα δεδομένα σε λίστες στη μνήμη (RAM).
-* Για να μην υπάρχει πρόβλημα όταν συνδέονται πολλοί χρήστες ταυτόχρονα, χρησιμοποίησα CopyOnWriteArrayList για τη λίστα των λογαριασμών.
+The system is designed with a clear separation between the client interface and the server logic:
 
-## Ειδικές Περιπτώσεις
-* Στην περίπτωση που κάποιος χρήστης προσπαθεί να δει ή να διαγράψει ένα μήνυμα άλλου χρήστη, το σύστημα επιστρέφει "Message ID does not exist" ή "Message does not exist" αντίστοιχα. Αυτό γίνεται ώστε να συμπεριφέρεται ακριβώς όπως στην περίπτωση που το ID είναι ανύπαρκτο.
+### 1. The Client Application
+This acts as the main user interface. It reads user commands via command-line arguments, parses them, and formats them into a single comma-separated String. This String is transmitted to the server via a Socket. The Client then waits for the server's response and prints the output to the console.
 
-* Στην περίπτωση που κάποιος χρήστης δεν έχει μηνύματα στο message box του, δεν εμφανίζεται καμία έξοδος.
+### 2. The Server Application
+The core of the messaging system. The server listens on a dynamically assigned port (provided as an argument). To ensure high availability and concurrent processing, the server spawns a **new dedicated Thread** for every incoming Client connection.
 
-* Στη συνάρτηση Show Accounts εμφανίζω όλους τους λογαριασμούς που υπάρχουν στο σύστημα, όπως ζητά η εκφώνηση (Διότι στο παράδειγμα της διαφάνειας εμφανίζονται όλα τα accounts εκτός αυτού που εκτελεί την εντολή).
+* **In-Memory Storage:** The data model relies on two inner classes (`Account` and `Message`). All data is stored dynamically in the main memory (RAM) using standard Collections.
+* **Thread Safety:** To prevent synchronization issues and race conditions when multiple users connect and modify data simultaneously, the accounts list is implemented using a `CopyOnWriteArrayList`.
+
+## ⚙️ Implementation Details & Design Choices
+
+During development, specific design choices were made to handle edge cases and strictly adhere to the assignment requirements:
+
+* **Access Control & Security:** If a user attempts to read or delete a message that belongs to another user's inbox, the server intentionally returns generic error messages (*"Message ID does not exist"* or *"Message does not exist"*). This mimics the behavior of a truly non-existent ID, preventing unauthorized users from deducing whether a specific message ID exists in the system or not.
+* **Empty Inboxes:** If a user requests to read their messages but their message box is empty, the system handles this gracefully by returning no output, rather than crashing or throwing an exception.
+* **Show Accounts Functionality:** The `Show Accounts` function is implemented to display **all** registered accounts currently in the system. This decision was made to strictly follow the written assignment prompt, clarifying a minor discrepancy from a lecture slide example (where the requesting user's account was omitted from the list).
+
+## 🚀 Technologies Used
+* **Java** (Core Networking & Concurrency)
+* **Sockets** (TCP/IP Communication)
+* **Multi-threading** (Runnable / Thread classes)
+* **Thread-Safe Collections** (`CopyOnWriteArrayList`)
